@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美味百科 - 美食介绍科普网站</title>
+    <!-- Bootstrap5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- 导航栏 -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-danger fixed-top">
+    <div class="container">
+        <a class="navbar-brand fs-3" href="#">美味百科</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link active" href="index.html">首页</a></li>
+                <li class="nav-item"><a class="nav-link" href="#caixi">八大菜系</a></li>
+                <li class="nav-item"><a class="nav-link" href="#xiaochi">特色小吃</a></li>
+                <li class="nav-item"><a class="nav-link" href="#abroad">异国美食</a></li>
+                <li class="nav-item"><a class="nav-link" href="#gameBox">休闲小游戏</a></li>
+                <li class="nav-item"><a class="nav-link" href="#know">美食科普</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Banner轮播 -->
+<!-- ==========【休闲小游戏专区 - 猜美食小游戏】========== -->
+<br />
+<br />
+<section id="gameBox" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center title mb-4">🎮美食猜猜乐</h2>
+        <div class="game-placeholder border border-dashed rounded bg-white p-5 text-center">
+            <p class="fs-5 mb-3">根据提示猜出美食名称</p>
+            <div class="mb-3">
+                <span id="tip" class="fs-4 text-danger"></span>
+            </div>
+            <input type="text" id="answer" class="form-control d-inline w-50 mb-3" placeholder="输入答案">
+            <br>
+            <button class="btn btn-success me-2" onclick="check()">提交答案</button>
+            <button class="btn btn-primary" onclick="next()">下一题</button>
+            <p id="msg" class="mt-3 fs-5"></p>
+        </div>
+    </div>
+</section>
+
+<!-- 小游戏JS 直接写在页面底部 -->
+<script>
+// 美食题库 [提示, 答案]
+const foodList = [
+    ['四川名菜，麻辣鲜香', '麻婆豆腐'],
+    ['京城招牌，皮脆肉嫩', '北京烤鸭'],
+    ['鲁菜经典，酸甜口味', '糖醋鲤鱼'],
+    ['广东特色，蜜汁烤肉', '广式叉烧'],
+    ['陕西小吃，馍夹卤肉', '肉夹馍'],
+    ['春节必备，面皮裹馅', '饺子'],
+    ['江浙名点，小笼汤汁', '小笼包'],
+    ['湘菜代表，辣味十足', '剁椒鱼头'],
+    ['上海经典，浓油赤酱', '红烧肉'],
+    ['云南特色，米线搭配', '过桥米线'],
+    ['新疆美食，串烤羊肉', '烤羊肉串'],
+    ['台湾小吃，外酥内软', '盐酥鸡'],
+    ['厦门名点，海鲜馅料', '海蛎煎'],
+    ['广西特色，米粉酸辣', '螺蛳粉'],
+    ['武汉早点，热干浓香', '热干面'],
+    ['杭州名菜，醋鱼鲜嫩', '西湖醋鱼'],
+    ['四川火锅必点，毛茸茸', '毛肚'],
+    ['东北名菜，酸菜搭配', '酸菜白肉'],
+    ['天津早点，煎饼裹脆', '煎饼果子'],
+    ['长沙小吃，外焦里嫩', '臭豆腐'],
+    ['兰州代表，一清二白', '兰州拉面'],
+    ['苏州名点，蟹黄鲜美', '蟹黄汤包'],
+    ['贵州特色，酸辣开胃', '酸汤鱼'],
+    ['广东早茶，虾仁馅皮', '虾饺'],
+    ['延边美食，冷汤荞面', '冷面'],
+    ['上海早点，糯米包油', '粢饭团'],
+    ['河南名吃，烩面宽汤', '烩面'],
+    ['广东靓汤，老火慢炖', '老火靓汤'],
+    ['徽菜经典，臭鳜发酵', '臭鳜鱼'],
+    ['山西特色，刀削而成', '刀削面'],
+    ['东北名菜，锅包酸甜', '锅包肉'],
+    ['江苏名菜，软兜长鱼', '软兜长鱼'],
+    ['成都小吃，麻辣串串', '串串香'],
+    ['客家美食，酿豆腐馅', '酿豆腐'],
+    ['无锡名点，排骨甜酱', '无锡排骨'],
+    ['新疆特色，手抓大米', '手抓饭'],
+    ['四川名菜，回锅翻炒', '回锅肉'],
+    ['海南名菜，白切鸡嫩', '文昌鸡'],
+    ['广东甜品，双皮奶滑', '双皮奶'],
+    ['福建名汤，佛跳墙鲜', '佛跳墙'],
+    ['江南小吃，桂花糖藕', '桂花糖藕'],
+    ['云南烧烤，菌菇拼盘', '烤菌子'],
+    ['潮汕特色，牛肉丸弹', '牛肉丸'],
+    ['山东名吃，煎饼卷葱', '煎饼卷大葱'],
+    ['四川小吃，担担面香', '担担面'],
+    ['澳门名点，蛋挞酥脆', '葡式蛋挞'],
+    ['广东名菜，白灼虾鲜', '白灼虾'],
+    ['云南名菜，汽锅蒸鸡', '汽锅鸡'],
+    ['东北美食，烧烤撸串', '东北烧烤'],
+    ['贵州小吃，辣子鸡香', '辣子鸡'],
+    ['西藏特色，酥油茶浓', '酥油茶'],
+    ['广东甜品，杨枝甘露', '杨枝甘露'],
+    ['湖南米粉，圆粉鲜辣', '常德米粉'],
+    ['贵州早餐，牛肉粉汤', '花溪牛肉粉'],
+    ['闽南名点，沙茶面浓', '沙茶面'],
+    ['河北名吃，驴肉火烧', '驴肉火烧'],
+    ['内蒙古特色，手扒羊肉', '手扒肉'],
+    ['广西名菜，啤酒鱼香', '啤酒鱼'],
+    ['天津名吃，狗不理包', '狗不理包子'],
+    ['无锡名点，小笼酱排', '酱排骨'],
+    ['东北名菜，地三鲜香', '地三鲜'],
+    ['四川名菜，水煮鱼辣', '水煮鱼'],
+    ['广东煲仔，腊味饭焦', '煲仔饭'],
+    ['上海名点，生煎包底', '生煎包'],
+    ['西安美食，泡馍掰碎', '羊肉泡馍'],
+    ['湖北名菜，莲藕排骨', '排骨藕汤'],
+    ['江西特色，米粉蒸肉', '粉蒸肉'],
+    ['江苏名菜，大煮干丝', '大煮干丝'],
+    ['广西早餐，老友粉酸', '老友粉'],
+    ['湖南名菜，小炒黄牛', '小炒黄牛肉'],
+    ['四川名菜，水煮牛肉', '水煮牛肉'],
+    ['浙江名菜，东坡肘子', '东坡肉'],
+    ['广东名菜，烧鹅皮脆', '烧鹅'],
+    ['河南名吃，胡辣汤浓', '胡辣汤'],
+    ['山东名菜，糖醋里脊', '糖醋里脊'],
+    ['福建名菜，荔枝肉甜', '荔枝肉'],
+    ['潮汕名菜，卤鹅入味', '卤鹅'],
+    ['台湾名点，凤梨酥甜', '凤梨酥'],
+    ['西藏特色，糌粑青稞', '糌粑'],
+    ['东北名菜，小鸡蘑菇', '小鸡炖蘑菇'],
+    ['广东早茶，肠粉滑嫩', '肠粉'],
+    ['云南小吃，鲜花饼香', '鲜花饼'],
+    ['湖北名吃，豆皮三鲜', '三鲜豆皮'],
+    ['东北名菜，铁锅炖鱼', '铁锅炖'],
+    ['北京小吃，炸酱面浓', '炸酱面'],
+    ['四川名菜，宫保鸡丁', '宫保鸡丁'],
+    ['广东名菜，脆皮烧肉', '脆皮烧肉'],
+    ['贵州名菜，折耳根炒', '折耳根'],
+    ['上海名菜，腌笃鲜汤', '腌笃鲜'],
+    ['山东名菜，九转大肠', '九转大肠'],
+    ['苏州名面，爆鱼浇头', '苏式汤面'],
+    ['广东甜品，姜撞奶辣', '姜撞奶'],
+    ['湖南名菜，外婆菜香', '外婆菜'],
+    ['四川名菜，夫妻肺片', '夫妻肺片'],
+    ['广西美食，桂林米粉', '桂林米粉'],
+    ['新疆特色，馕饼香脆', '馕'],
+    ['西藏特色，青稞酒酿', '青稞酒'],
+    ['北京小吃，糖葫芦甜', '冰糖葫芦'],
+    ['东北名菜，溜肉段香', '溜肉段'],
+    ['四川名菜，鱼香肉丝', '鱼香肉丝'],
+    ['广东甜品，龟苓膏苦', '龟苓膏']
+];
+let idx = 0;
+
+// 初始化题目
+function init(){
+    document.getElementById('tip').innerText = '提示：' + foodList[idx][0];
+    document.getElementById('answer').value = '';
+    document.getElementById('msg').innerText = '';
+}
+// 校验答案
+function check(){
+    let val = document.getElementById('answer').value.trim();
+    if(val === foodList[idx][1]){
+        document.getElementById('msg').innerText = '✅ 回答正确！';
+        document.getElementById('msg').className = 'mt-3 fs-5 text-success';
+    }else{
+        document.getElementById('msg').innerText = '❌ 答案不对，再试试';
+        document.getElementById('msg').className = 'mt-3 fs-5 text-danger';
+    }
+}
+// 下一题
+function next(){
+    idx = (idx + 1) % foodList.length;
+    init();
+}
+// 页面加载自动出题
+init();
+</script>
+
+
+
+
+<!-- JS引入 -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
